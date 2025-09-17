@@ -1,0 +1,11 @@
+groups:
+  - name: pod-alerts
+    rules:
+      - alert: PodMetricsDown
+        expr: vm_promscrape_targets{status="down"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.kubernetes_pod_name }} metrics scraping failed"
+          description: "The pod '{{ $labels.kubernetes_namespace }}/{{ $labels.kubernetes_pod_name }}' has failed to expose metrics for more than 5 minutes."

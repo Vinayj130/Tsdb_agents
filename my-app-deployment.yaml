@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app                # Replace with your app's name
+  labels:
+    app: my-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+      annotations:
+        prometheus.io/scrape: "true"   # Enables scraping
+        prometheus.io/path: "/metrics"  # Endpoint for metrics
+        prometheus.io/port: "8080"      # Port where metrics are exposed
+    spec:
+      containers:
+      - name: my-app-container
+        image: my-app-image              # Replace with your container image
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10

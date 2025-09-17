@@ -1,0 +1,20 @@
+groups:
+  - name: tsdb-agent-alerts
+    rules:
+      - alert: ScrapeFailed
+        expr: vm_promscrape_config_last_reload_successful == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TSDB Agent {{ $labels.agent_name }} scraping failed"
+          description: "The TSDB agent '{{ $labels.agent_name }}' failed scraping targets for more than 5 minutes."
+
+      - alert: HighScrapeLatency
+        expr: vm_promscrape_service_discovery_duration_seconds > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TSDB Agent {{ $labels.agent_name }} has high scrape latency"
+          description: "Scraping is taking longer than expected for more than 2 minutes."
